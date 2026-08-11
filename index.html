@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UWAISVERSE — Wear the Movement</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          'display': ['"Bebas Neue"', 'cursive'],
+          'body': ['"Inter"', 'sans-serif'],
+          'grotesk': ['"Space Grotesk"', 'sans-serif'],
+          'archivo': ['"Archivo Black"', 'sans-serif'],
+        },
+        colors: {
+          'uwais': '#D6FF00',
+          'uwais-dark': '#A8CC00',
+          'void': '#0A0A0A',
+          'void-light': '#1A1A1A',
+          'bone': '#F5F5F0',
+          'blood': '#FF2D55',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --uwais: #D6FF00;
+    --void: #0A0A0A;
+    --bone: #F5F5F0;
+    --blood: #FF2D55;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #0A0A0A;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    color: #F5F5F0;
+    cursor: default;
+  }
+  /* Noise overlay */
+  .noise::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0A0A0A; }
+  ::-webkit-scrollbar-thumb { background: #D6FF00; border-radius: 0; }
+  ::selection { background: #D6FF00; color: #0A0A0A; }
+
+  .mega-text {
+    font-size: clamp(4rem, 16vw, 18rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: 'Archivo Black', sans-serif;
+  }
+  .mega-text-2 {
+    font-size: clamp(3rem, 10vw, 9rem);
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-family: 'Archivo Black', sans-serif;
+  }
+  .hero-sub {
+    font-size: clamp(0.85rem, 1.6vw, 1.1rem);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* Outline text */
+  .text-stroke {
+    -webkit-text-stroke: 2px #F5F5F0;
+    color: transparent;
+  }
+  .text-stroke-uwais {
+    -webkit-text-stroke: 2px #D6FF00;
+    color: transparent;
+  }
+
+  /* Glitch hover */
+  .glitch-hover { transition: all 0.2s ease; position: relative; }
+  .glitch-hover:hover {
+    text-shadow: 4px 4px 0px #D6FF00, -4px -4px 0px #FF2D55;
+    transform: translate(-2px, -2px);
+  }
+
+  /* Magnetic button */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    background: #D6FF00;
+    color: #0A0A0A;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    isolation: isolate;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #FF2D55;
+    transform: translateY(101%);
+    transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+    z-index: -1;
+  }
+  .btn-primary:hover::before { transform: translateY(0); }
+  .btn-primary:hover { color: #F5F5F0; }
+
+  .btn-outline {
+    border: 1.5px solid #F5F5F0;
+    color: #F5F5F0;
+    transition: all 0.3s ease;
+    background: transparent;
+  }
+  .btn-outline:hover {
+    background: #F5F5F0;
+    color: #0A0A0A;
+  }
+
+  /* Product card */
+  .product-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .product-card:hover { transform: translateY(-10px); }
+  .product-card .product-img {
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .product-card:hover .product-img { transform: scale(1.1); }
+  .product-card .overlay {
+    background: linear-gradient(to top, rgba(10, 10, 10, 0.95) 0%, rgba(10, 10, 10, 0.4) 50%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .product-card:hover .overlay { opacity: 1; }
+  .product-card .quick-view {
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .product-card:hover .quick-view { transform: translateY(0); opacity: 1; }
+
+  /* Marquee */
+  .marquee-wrapper {
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+  }
+  .marquee-content {
+    display: inline-block;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee-wrapper.reverse .marquee-content {
+    animation: marquee-reverse 30s linear infinite;
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes marquee-reverse {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0%); }
+  }
+  .marquee-wrapper:hover .marquee-content { animation-play-state: paused; }
+
+  /* Pulse dot */
+  .pulse-dot {
+    width: 10px;
+    height: 10px;
+    background: #D6FF00;
+    border-radius: 50%;
+    position: relative;
+    display: inline-block;
+  }
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #D6FF00;
+    border-radius: 50%;
+    animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    80%, 100% { transform: scale(3); opacity: 0; }
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* Grid lines */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(245, 245, 240, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 245, 240, 0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Nav */
+  .nav-blur {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(10, 10, 10, 0.7);
+    border-bottom: 1px solid rgba(245, 245, 240, 0.08);
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    transform: translateX(100%);
+    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+
+  /* Lookbook image */
+  .lookbook-item {
+    overflow: hidden;
+    position: relative;
+  }
+  .lookbook-item img {
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.4s ease;
+    filter: grayscale(0.3) contrast(1.05);
+  }
+  .lookbook-item:hover img {
+    transform: scale(1.06);
+    filter: grayscale(0) contrast(1.1);
+  }
+
+  /* Drop counter */
+  .counter-box {
+    background: #1A1A1A;
+    border: 1px solid rgba(214, 255, 0, 0.2);
+    transition: all 0.3s ease;
+  }
+  .counter-box:hover {
+    border-color: #D6FF00;
+    transform: translateY(-4px);
+  }
+
+  /* Tag */
+  .tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 2px;
+  }
+
+  /* Custom cursor follower */
+  .cursor-follower {
+    position: fixed;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid #D6FF00;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .cursor-follower { display: block; }
+    body { cursor: none; }
+    a, button, .product-card { cursor: none; }
+  }
+  .cursor-follower.expand {
+    width: 60px;
+    height: 60px;
+    background: rgba(214, 255, 0, 0.2);
+  }
+
+  /* Hero image clip */
+  .hero-img-mask {
+    -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  }
+
+  /* Section divider */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245, 245, 240, 0.15), transparent);
+  }
+
+  /* Animated underline */
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: #D6FF00;
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+
+  /* Marquee text styling */
+  .marquee-text {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  /* Glitch animation */
+  @keyframes glitch {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+  }
+  .glitch-active { animation: glitch 0.3s ease-in-out; }
+
+  /* Cart badge bounce */
+  @keyframes bounce-once {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+  }
+  .cart-bounce { animation: bounce-once 0.4s ease; }
+
+  /* Toast */
+  .toast {
+    transform: translateY(120%);
+    transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .toast.show { transform: translateY(0); }
+
+  /* Vertical text */
+  .vertical-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  /* Stat number */
+  .stat-num {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    line-height: 1;
+  }
+</style>
+</head>
+<body class="noise">
+
+<!-- Cursor Follower -->
+<div class="cursor-follower" id="cursor"></div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast fixed bottom-6 right-6 z-[9999] bg-uwais text-void px-6 py-4 font-grotesk font-semibold text-sm uppercase tracking-wider flex items-center gap-3 shadow-2xl">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  <span id="toast-text">Added to cart</span>
+</div>
+
+<!-- NAV -->
+<nav id="nav" class="fixed top-0 left-0 right-0 z-[1000] nav-blur">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10 py-4 flex items-center justify-between">
+    <a href="#home" class="flex items-center gap-2 group">
+      <div class="w-8 h-8 bg-uwais flex items-center justify-center font-archivo text-void text-lg group-hover:rotate-90 transition-transform duration-500">U</div>
+      <span class="font-archivo text-xl tracking-tight">UWAIS<span class="text-uwais">VERSE</span></span>
+    </a>
+
+    <div class="hidden lg:flex items-center gap-10 font-grotesk text-sm font-medium uppercase tracking-wider">
+      <a href="#shop" class="nav-link hover:text-uwais transition-colors">Shop</a>
+      <a href="#drop" class="nav-link hover:text-uwais transition-colors">New Drop</a>
+      <a href="#lookbook" class="nav-link hover:text-uwais transition-colors">Lookbook</a>
+      <a href="#story" class="nav-link hover:text-uwais transition-colors">Story</a>
+      <a href="#community" class="nav-link hover:text-uwais transition-colors">Community</a>
+    </div>
+
+    <div class="flex items-center gap-3 md:gap-5">
+      <button class="hidden md:flex items-center gap-2 text-xs uppercase tracking-widest font-grotesk hover:text-uwais transition-colors">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        Search
+      </button>
+      <button id="cart-btn" class="relative flex items-center gap-2 text-xs uppercase tracking-widest font-grotesk hover:text-uwais transition-colors">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="hidden md:inline">Cart</span>
+        <span id="cart-count" class="bg-uwais text-void text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+      </button>
+      <button id="menu-toggle" class="lg:hidden flex flex-col gap-1.5 p-2">
+        <span class="w-6 h-0.5 bg-bone"></span>
+        <span class="w-6 h-0.5 bg-bone"></span>
+        <span class="w-4 h-0.5 bg-uwais ml-auto"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="mobile-menu fixed inset-0 z-[999] bg-void lg:hidden flex flex-col">
+  <div class="flex justify-end p-6">
+    <button id="menu-close" class="text-bone p-2">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="flex-1 flex flex-col justify-center px-8 gap-2 font-archivo text-5xl uppercase">
+    <a href="#shop" class="menu-link hover:text-uwais transition-colors py-2 border-b border-void-light">Shop</a>
+    <a href="#drop" class="menu-link hover:text-uwais transition-colors py-2 border-b border-void-light">New Drop</a>
+    <a href="#lookbook" class="menu-link hover:text-uwais transition-colors py-2 border-b border-void-light">Lookbook</a>
+    <a href="#story" class="menu-link hover:text-uwais transition-colors py-2 border-b border-void-light">Story</a>
+    <a href="#community" class="menu-link hover:text-uwais transition-colors py-2 border-b border-void-light">Community</a>
+  </div>
+  <div class="p-8 flex items-center gap-2 text-xs uppercase tracking-widest text-bone/60 font-grotesk">
+    <span class="pulse-dot"></span>
+    Live drop — Collection 03
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="home" class="relative min-h-screen flex flex-col justify-end pt-24 overflow-hidden grid-bg">
+  <!-- Background image -->
+  <div class="absolute inset-0 z-0">
+    <img src="https://images.unsplash.com/photo-1583744946564-b52ac1c389c8?auto=format&fit=crop&w=2000&q=80" alt="model" class="w-full h-full object-cover object-center opacity-50 hero-img-mask" />
+    <div class="absolute inset-0 bg-gradient-to-t from-void via-void/40 to-transparent"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-void/80 via-transparent to-void/60"></div>
+  </div>
+
+  <!-- Side label -->
+  <div class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 items-center gap-3">
+    <span class="vertical-text text-bone/50">Collection 03 — Frequency</span>
+    <div class="w-px h-32 bg-bone/20"></div>
+  </div>
+
+  <div class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 flex-col items-center gap-4">
+    <div class="w-px h-32 bg-bone/20"></div>
+    <span class="vertical-text text-bone/50">EST. 2024 — Worldwide</span>
+  </div>
+
+  <!-- Content -->
+  <div class="relative z-10 max-w-[1600px] mx-auto w-full px-5 md:px-10 pb-12 md:pb-16">
+    <div class="flex items-center gap-3 mb-6">
+      <span class="pulse-dot"></span>
+      <span class="hero-sub text-uwais">Live now / Collection 03</span>
+    </div>
+
+    <h1 class="mega-text leading-[0.8]">
+      <span class="block">UWAI<span class="text-uwais">S</span></span>
+      <span class="block text-stroke ml-[8vw] md:ml-[12vw]">VERSE</span>
+    </h1>
+
+    <div class="mt-8 md:mt-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <p class="max-w-md text-bone/70 text-base md:text-lg leading-relaxed font-light">
+        Streetwear built for the ones who refuse to blend in. Heavyweight fabrics, oversized silhouettes, and graphics that hit harder than your timeline.
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="#shop" class="btn-primary px-8 py-4 font-grotesk text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+          Shop the Drop
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#lookbook" class="btn-outline px-8 py-4 font-grotesk text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+          View Lookbook
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-bone/40 text-[10px] uppercase tracking-widest font-grotesk">
+    <span>Scroll</span>
+    <div class="w-px h-10 bg-gradient-to-b from-bone/40 to-transparent"></div>
+  </div>
+</section>
+
+<!-- MARQUEE 1 -->
+<section class="bg-uwais text-void py-5 border-y-2 border-void overflow-hidden">
+  <div class="marquee-wrapper">
+    <div class="marquee-content">
+      <span class="marquee-text inline-flex items-center gap-8 pr-8">
+        UWAISVERSE <span class="text-void/30">◆</span> FREE SHIPPING OVER $120 <span class="text-void/30">◆</span> NEW DROP LIVE <span class="text-void/30">◆</span> WEAR THE MOVEMENT <span class="text-void/30">◆</span> UWAISVERSE <span class="text-void/30">◆</span> FREE SHIPPING OVER $120 <span class="text-void/30">◆</span> NEW DROP LIVE <span class="text-void/30">◆</span> WEAR THE MOVEMENT <span class="text-void/30">◆</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- SHOP / FEATURED -->
+<section id="shop" class="relative py-20 md:py-32">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+      <div class="reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-px bg-uwais"></div>
+          <span class="text-uwais text-xs uppercase tracking-[0.3em] font-grotesk font-medium">01 — Featured</span>
+        </div>
+        <h2 class="mega-text-2">
+          HEAVY<span class="text-uwais">.</span><br/>
+          <span class="text-stroke">HITS.</span>
+        </h2>
+      </div>
+      <div class="reveal reveal-delay-2 max-w-sm">
+        <p class="text-bone/60 text-sm md:text-base leading-relaxed mb-5">
+          Eight pieces. Limited runs. Each one cut from heavyweight French terry and finished by hand. Once it's gone, it's gone.
+        </p>
+        <div class="flex items-center gap-4 text-xs uppercase tracking-widest font-grotesk">
+          <button class="text-uwais border-b border-uwais pb-1">All</button>
+          <button class="text-bone/50 hover:text-bone transition-colors pb-1">Tees</button>
+          <button class="text-bone/50 hover:text-bone transition-colors pb-1">Hoodies</button>
+          <button class="text-bone/50 hover:text-bone transition-colors pb-1">Outerwear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      <!-- Product 1 -->
+      <div class="product-card reveal bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80" alt="Static Hoodie" class="product-img w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 tag bg-uwais text-void">New</div>
+          <div class="absolute top-3 right-3 tag bg-void/80 text-bone backdrop-blur">SS24</div>
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Static Hoodie" data-price="148">
+              Add to Cart — $148
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Static Hoodie</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Bone / Black</p>
+          </div>
+          <span class="font-archivo text-lg">$148</span>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card reveal reveal-delay-1 bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80" alt="Frequency Tee" class="product-img w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 tag bg-blood text-bone">Hot</div>
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Frequency Tee" data-price="62">
+              Add to Cart — $62
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Frequency Tee</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Washed Black</p>
+          </div>
+          <span class="font-archivo text-lg">$62</span>
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card reveal reveal-delay-2 bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80" alt="Signal Cargo" class="product-img w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 tag bg-void text-uwais border border-uwais">Limited</div>
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Signal Cargo" data-price="184">
+              Add to Cart — $184
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Signal Cargo</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Olive / Bone</p>
+          </div>
+          <span class="font-archivo text-lg">$184</span>
+        </div>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card reveal reveal-delay-3 bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=800&q=80" alt="Void Jacket" class="product-img w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 tag bg-uwais text-void">New</div>
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Void Jacket" data-price="226">
+              Add to Cart — $226
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Void Jacket</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Pure Black</p>
+          </div>
+          <span class="font-archivo text-lg">$226</span>
+        </div>
+      </div>
+
+      <!-- Product 5 -->
+      <div class="product-card reveal bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80" alt="Pulse Knit" class="product-img w-full h-full object-cover" />
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Pulse Knit" data-price="98">
+              Add to Cart — $98
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Pulse Knit</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Cream</p>
+          </div>
+          <span class="font-archivo text-lg">$98</span>
+        </div>
+      </div>
+
+      <!-- Product 6 -->
+      <div class="product-card reveal reveal-delay-1 bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80" alt="Distort Pants" class="product-img w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 tag bg-blood text-bone">Hot</div>
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Distort Pants" data-price="142">
+              Add to Cart — $142
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Distort Pants</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Charcoal</p>
+          </div>
+          <span class="font-archivo text-lg">$142</span>
+        </div>
+      </div>
+
+      <!-- Product 7 -->
+      <div class="product-card reveal reveal-delay-2 bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=800&q=80" alt="Wave Beanie" class="product-img w-full h-full object-cover" />
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Wave Beanie" data-price="38">
+              Add to Cart — $38
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Wave Beanie</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Volt / Black</p>
+          </div>
+          <span class="font-archivo text-lg">$38</span>
+        </div>
+      </div>
+
+      <!-- Product 8 -->
+      <div class="product-card reveal reveal-delay-3 bg-void-light group">
+        <div class="aspect-[3/4] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80" alt="Echo Overshirt" class="product-img w-full h-full object-cover" />
+          <div class="absolute top-3 left-3 tag bg-void text-uwais border border-uwais">Limited</div>
+          <div class="overlay absolute inset-0 flex items-end p-4">
+            <button class="quick-view btn-primary w-full py-3 text-xs uppercase tracking-widest font-grotesk font-bold add-to-cart" data-name="Echo Overshirt" data-price="168">
+              Add to Cart — $168
+            </button>
+          </div>
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-grotesk font-semibold text-sm">Echo Overshirt</h3>
+            <p class="text-bone/40 text-xs uppercase tracking-wider mt-1">Stone</p>
+          </div>
+          <span class="font-archivo text-lg">$168</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 flex justify-center reveal">
+      <a href="#" class="btn-outline px-10 py-4 font-grotesk text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+        View All Products
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DROP / COUNTDOWN -->
+<section id="drop" class="relative py-20 md:py-32 bg-void-light overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-50"></div>
+  <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-uwais to-transparent"></div>
+
+  <div class="relative max-w-[1600px] mx-auto px-5 md:px-10">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <!-- Left: Image -->
+      <div class="reveal relative">
+        <div class="aspect-[4/5] relative overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1200&q=80" alt="Drop 04" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-void/80 via-transparent to-transparent"></div>
+          <div class="absolute bottom-6 left-6 right-6 flex items-end justify-between">
+            <div>
+              <div class="text-uwais text-xs uppercase tracking-widest font-grotesk mb-2">Collection 04</div>
+              <div class="font-archivo text-3xl md:text-5xl uppercase leading-none">Underground<br/>Signal</div>
+            </div>
+            <div class="hidden md:block">
+              <div class="text-bone/60 text-[10px] uppercase tracking-widest font-grotesk text-right">Shot in</div>
+              <div class="font-archivo text-lg">TOKYO</div>
+            </div>
+          </div>
+        </div>
+        <!-- Decorative -->
+        <div class="absolute -top-4 -right-4 bg-uwais text-void px-4 py-2 font-archivo text-sm rotate-3 z-10">
+          COMING SOON
+        </div>
+      </div>
+
+      <!-- Right: Content + Countdown -->
+      <div class="reveal reveal-delay-2">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-px bg-uwais"></div>
+          <span class="text-uwais text-xs uppercase tracking-[0.3em] font-grotesk font-medium">02 — Next Drop</span>
+        </div>
+        <h2 class="mega-text-2 mb-6">
+          THE NEXT<br/>
+          <span class="text-uwais">WAVE</span> IS<br/>
+          <span class="text-stroke">LOADING.</span>
+        </h2>
+        <p class="text-bone/60 text-base md:text-lg leading-relaxed mb-10 max-w-md">
+          24 new pieces. Hand-numbered. One-time run. Subscribe to get early access 24 hours before the public release.
+        </p>
+
+        <!-- Countdown -->
+        <div class="grid grid-cols-4 gap-3 md:gap-4 mb-10">
+          <div class="counter-box p-3 md:p-5 text-center">
+            <div id="days" class="stat-num text-uwais">07</div>
+            <div class="text-[10px] md:text-xs uppercase tracking-widest text-bone/50 font-grotesk mt-2">Days</div>
+          </div>
+          <div class="counter-box p-3 md:p-5 text-center">
+            <div id="hours" class="stat-num text-uwais">14</div>
+            <div class="text-[10px] md:text-xs uppercase tracking-widest text-bone/50 font-grotesk mt-2">Hrs</div>
+          </div>
+          <div class="counter-box p-3 md:p-5 text-center">
+            <div id="minutes" class="stat-num text-uwais">32</div>
+            <div class="text-[10px] md:text-xs uppercase tracking-widest text-bone/50 font-grotesk mt-2">Min</div>
+          </div>
+          <div class="counter-box p-3 md:p-5 text-center">
+            <div id="seconds" class="stat-num text-uwais">18</div>
+            <div class="text-[10px] md:text-xs uppercase tracking-widest text-bone/50 font-grotesk mt-2">Sec</div>
+          </div>
+        </div>
+
+        <!-- Newsletter -->
+        <form id="drop-form" class="flex flex-col sm:flex-row gap-3 max-w-md">
+          <input type="email" required placeholder="your@email.com" class="flex-1 bg-void border border-void-light focus:border-uwais outline-none px-5 py-4 text-sm font-grotesk text-bone placeholder:text-bone/30 transition-colors" />
+          <button type="submit" class="btn-primary px-6 py-4 font-grotesk text-sm font-bold uppercase tracking-widest whitespace-nowrap">
+            Get Access
+          </button>
+        </form>
+        <p class="text-bone/40 text-xs mt-3 font-grotesk">No spam. Just early access and exclusive drops.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE 2 -->
+<section class="bg-void py-5 overflow-hidden border-y border-void-light">
+  <div class="marquee-wrapper reverse">
+    <div class="marquee-content">
+      <span class="marquee-text text-stroke-uwais inline-flex items-center gap-8 pr-8">
+        WEAR THE MOVEMENT <span class="text-uwais">●</span> BUILT DIFFERENT <span class="text-uwais">●</span> UWAISVERSE <span class="text-uwais">●</span> WEAR THE MOVEMENT <span class="text-uwais">●</span> BUILT DIFFERENT <span class="text-uwais">●</span> UWAISVERSE <span class="text-uwais">●</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- LOOKBOOK -->
+<section id="lookbook" class="relative py-20 md:py-32">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+      <div class="reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-px bg-uwais"></div>
+          <span class="text-uwais text-xs uppercase tracking-[0.3em] font-grotesk font-medium">03 — Lookbook</span>
+        </div>
+        <h2 class="mega-text-2">
+          FREQUENCY<br/>
+          <span class="text-uwais">03</span> / <span class="text-stroke">SS24</span>
+        </h2>
+      </div>
+      <div class="reveal reveal-delay-2 max-w-sm">
+        <p class="text-bone/60 text-sm md:text-base leading-relaxed">
+          Shot on the streets of Tokyo at 4AM. The city never sleeps, and neither do we. This is the frequency.
+        </p>
+      </div>
+    </div>
+
+    <!-- Mosaic Grid -->
+    <div class="grid grid-cols-12 gap-3 md:gap-5">
+      <div class="lookbook-item col-span-12 md:col-span-7 aspect-[16/10] reveal">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=80" alt="Look 01" class="w-full h-full object-cover" />
+      </div>
+      <div class="lookbook-item col-span-12 md:col-span-5 aspect-[16/10] reveal reveal-delay-1">
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=80" alt="Look 02" class="w-full h-full object-cover" />
+      </div>
+      <div class="lookbook-item col-span-6 md:col-span-4 aspect-[3/4] reveal">
+        <img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80" alt="Look 03" class="w-full h-full object-cover" />
+      </div>
+      <div class="lookbook-item col-span-6 md:col-span-4 aspect-[3/4] reveal reveal-delay-1">
+        <img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?auto=format&fit=crop&w=800&q=80" alt="Look 04" class="w-full h-full object-cover" />
+      </div>
+      <div class="lookbook-item col-span-12 md:col-span-4 aspect-[3/4] reveal reveal-delay-2">
+        <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80" alt="Look 05" class="w-full h-full object-cover" />
+      </div>
+    </div>
+
+    <div class="mt-12 flex justify-center reveal">
+      <a href="#" class="btn-outline px-10 py-4 font-grotesk text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+        View Full Lookbook
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story" class="relative py-20 md:py-32 bg-uwais text-void overflow-hidden">
+  <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #0A0A0A 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+  <div class="relative max-w-[1600px] mx-auto px-5 md:px-10">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <div class="lg:col-span-5 reveal">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-px bg-void"></div>
+          <span class="text-void text-xs uppercase tracking-[0.3em] font-grotesk font-medium">04 — Our Story</span>
+        </div>
+        <h2 class="mega-text-2 mb-8">
+          NOT A<br/>
+          BRAND.<br/>
+          A <span class="text-blood">SIGNAL.</span>
+        </h2>
+        <p class="text-void/80 text-base md:text-lg leading-relaxed mb-6">
+          UWAISVERSE started in a bedroom with one screen-printer and a refusal to follow. We didn't want to make clothes that fit in — we wanted to make clothes that interrupt.
+        </p>
+        <p class="text-void/80 text-base md:text-lg leading-relaxed mb-8">
+          Every piece is designed in-house, produced in limited runs, and built to outlast the trend cycle. No restocks. No compromises. Just heavy fabric and heavier statements.
+        </p>
+        <a href="#" class="inline-flex items-center gap-3 font-grotesk text-sm font-bold uppercase tracking-widest border-b-2 border-void pb-2 hover:gap-5 transition-all">
+          Read the Manifesto
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="lg:col-span-7 grid grid-cols-2 gap-4 md:gap-6">
+        <div class="reveal reveal-delay-1 bg-void text-bone p-6 md:p-8 aspect-square flex flex-col justify-between">
+          <div class="text-uwais text-xs uppercase tracking-widest font-grotesk">Pieces Shipped</div>
+          <div>
+            <div class="stat-num">12K+</div>
+            <div class="text-bone/50 text-xs uppercase tracking-widest font-grotesk mt-2">Across 38 countries</div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-2 bg-void text-bone p-6 md:p-8 aspect-square flex flex-col justify-between">
+          <div class="text-uwais text-xs uppercase tracking-widest font-grotesk">Drops Released</div>
+          <div>
+            <div class="stat-num">07</div>
+            <div class="text-bone/50 text-xs uppercase tracking-widest font-grotesk mt-2">Since 2024</div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-3 bg-void text-bone p-6 md:p-8 aspect-square flex flex-col justify-between">
+          <div class="text-uwais text-xs uppercase tracking-widest font-grotesk">Community</div>
+          <div>
+            <div class="stat-num">85K</div>
+            <div class="text-bone/50 text-xs uppercase tracking-widest font-grotesk mt-2">Across platforms</div>
+          </div>
+        </div>
+        <div class="reveal reveal-delay-4 bg-void text-bone p-6 md:p-8 aspect-square flex flex-col justify-between">
+          <div class="text-uwais text-xs uppercase tracking-widest font-grotesk">Restocks</div>
+          <div>
+            <div class="stat-num">00</div>
+            <div class="text-bone/50 text-xs uppercase tracking-widest font-grotesk mt-2">Ever. Period.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY / TESTIMONIALS -->
+<section id="community" class="relative py-20 md:py-32">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+      <div class="reveal">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-px bg-uwais"></div>
+          <span class="text-uwais text-xs uppercase tracking-[0.3em] font-grotesk font-medium">05 — Community</span>
+        </div>
+        <h2 class="mega-text-2">
+          THE <span class="text-uwais">PEOPLE</span><br/>
+          <span class="text-stroke">WHO WEAR IT.</span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5 md:gap-6">
+      <div class="reveal bg-void-light p-6 md:p-8 border border-void-light hover:border-uwais/40 transition-colors">
+        <div class="flex items-center gap-1 mb-6 text-uwais">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-bone/80 text-base md:text-lg leading-relaxed mb-6 font-light">
+          "The Static Hoodie is the heaviest piece I own. Feels like armor. Got three DMs the first day I wore it."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-uwais flex items-center justify-center font-archivo text-void">M</div>
+          <div>
+            <div class="font-grotesk font-semibold text-sm">Maya R.</div>
+            <div class="text-bone/40 text-xs uppercase tracking-wider">@mayadrifts</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-1 bg-void-light p-6 md:p-8 border border-void-light hover:border-uwais/40 transition-colors">
+        <div class="flex items-center gap-1 mb-6 text-uwais">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-bone/80 text-base md:text-lg leading-relaxed mb-6 font-light">
+          "Bought the Distort Pants on drop day. Sold out in 11 minutes. The quality justifies the hype — these aren't fast fashion."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-blood flex items-center justify-center font-archivo text-bone">K</div>
+          <div>
+            <div class="font-grotesk font-semibold text-sm">Kai T.</div>
+            <div class="text-bone/40 text-xs uppercase tracking-wider">@kai.thewitness</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2 bg-void-light p-6 md:p-8 border border-void-light hover:border-uwais/40 transition-colors">
+        <div class="flex items-center gap-1 mb-6 text-uwais">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 15.09 8.26 22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="text-bone/80 text-base md:text-lg leading-relaxed mb-6 font-light">
+          "Void Jacket arrived in 3 days. Packaging felt like opening a gift. This is what buying clothes should feel like."
+        </p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-bone flex items-center justify-center font-archivo text-void">L</div>
+          <div>
+            <div class="font-grotesk font-semibold text-sm">Lena O.</div>
+            <div class="text-bone/40 text-xs uppercase tracking-wider">@lenaono</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram strip -->
+    <div class="mt-16 md:mt-20 reveal">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <span class="pulse-dot"></span>
+          <span class="text-bone/60 text-xs uppercase tracking-widest font-grotesk">@uwaisverse — Tag us to be featured</span>
+        </div>
+        <a href="#" class="text-uwais text-xs uppercase tracking-widest font-grotesk hover:underline">Follow →</a>
+      </div>
+      <div class="grid grid-cols-3 md:grid-cols-6 gap-2 md:gap-3">
+        <div class="lookbook-item aspect-square"><img src="https://images.unsplash.com/photo-1583744946564-b52ac1c389c8?auto=format&fit=crop&w=400&q=80" alt="UGC" class="w-full h-full object-cover" /></div>
+        <div class="lookbook-item aspect-square"><img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=400&q=80" alt="UGC" class="w-full h-full object-cover" /></div>
+        <div class="lookbook-item aspect-square"><img src="https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=400&q=80" alt="UGC" class="w-full h-full object-cover" /></div>
+        <div class="lookbook-item aspect-square"><img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=400&q=80" alt="UGC" class="w-full h-full object-cover" /></div>
+        <div class="lookbook-item aspect-square"><img src="https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=400&q=80" alt="UGC" class="w-full h-full object-cover" /></div>
+        <div class="lookbook-item aspect-square"><img src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=400&q=80" alt="UGC" class="w-full h-full object-cover" /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="relative py-20 md:py-32 overflow-hidden bg-void">
+  <div class="absolute inset-0 grid-bg"></div>
+  <div class="relative max-w-[1600px] mx-auto px-5 md:px-10 text-center">
+    <div class="reveal">
+      <div class="flex items-center justify-center gap-3 mb-8">
+        <div class="w-10 h-px bg-uwais"></div>
+        <span class="text-uwais text-xs uppercase tracking-[0.3em] font-grotesk font-medium">06 — Join</span>
+        <div class="w-10 h-px bg-uwais"></div>
+      </div>
+      <h2 class="mega-text leading-[0.85] mb-8">
+        <span class="block">DON'T</span>
+        <span class="block text-stroke">MISS THE</span>
+        <span class="block">NEXT <span class="text-uwais">DROP.</span></span>
+      </h2>
+      <p class="text-bone/60 text-base md:text-lg max-w-xl mx-auto mb-10">
+        Join 85,000+ who get first access to limited runs, exclusive colorways, and early-bird pricing.
+      </p>
+      <form id="cta-form" class="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+        <input type="email" required placeholder="your@email.com" class="flex-1 bg-void-light border border-void-light focus:border-uwais outline-none px-5 py-4 text-sm font-grotesk text-bone placeholder:text-bone/30 transition-colors" />
+        <button type="submit" class="btn-primary px-8 py-4 font-grotesk text-sm font-bold uppercase tracking-widest whitespace-nowrap">
+          Subscribe
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-void-light pt-16 md:pt-20 pb-8 border-t border-void-light">
+  <div class="max-w-[1600px] mx-auto px-5 md:px-10">
+    <!-- Top -->
+    <div class="grid md:grid-cols-12 gap-10 md:gap-12 mb-16">
+      <div class="md:col-span-5">
+        <a href="#home" class="flex items-center gap-2 mb-6">
+          <div class="w-10 h-10 bg-uwais flex items-center justify-center font-archivo text-void text-xl">U</div>
+          <span class="font-archivo text-2xl tracking-tight">UWAIS<span class="text-uwais">VERSE</span></span>
+        </a>
+        <p class="text-bone/50 text-sm leading-relaxed max-w-sm mb-6">
+          Streetwear built for the ones who refuse to blend in. Designed in-house. Produced in limited runs. Shipped worldwide.
+        </p>
+        <div class="flex items-center gap-3">
+          <a href="#" class="w-10 h-10 border border-void-light hover:border-uwais hover:text-uwais flex items-center justify-center transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.43-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13.67.66 1.34 1.07 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0z"/><path d="M12 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84M12 16a4 4 0 1 1 4-4 4 4 0 0 1-4 4M18.41 4.15a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44"/></svg>
+          </a>
+          <a href="#" class="w-10 h-10 border border-void-light hover:border-uwais hover:text-uwais flex items-center justify-center transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14C4.5 20.5 12 20.5 12 20.5s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+          </a>
+          <a href="#" class="w-10 h-10 border border-void-light hover:border-uwais hover:text-uwais flex items-center justify-center transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.48l8.6-9.83L0 1.15h7.6l5.24 6.93zm-1.3 19.5h2.04L6.48 3.24H4.3z"/></svg>
+          </a>
+          <a href="#" class="w-10 h-10 border border-void-light hover:border-uwais hover:text-uwais flex items-center justify-center transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.67 0H1.32A1.32 1.32 0 0 0 0 1.32v21.36C0 23.4.6 24 1.32 24h11.5v-9.3H9.69V11.1h3.13V8.41c0-3.1 1.9-4.79 4.67-4.79 1.32 0 2.46.1 2.8.14v3.24h-1.92c-1.5 0-1.8.72-1.8 1.77v2.32h3.6l-.47 3.6h-3.13V24h6.13c.72 0 1.32-.6 1.32-1.32V1.32C24 .6 23.4 0 22.67 0z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-2">
+        <h4 class="font-grotesk text-xs uppercase tracking-widest text-uwais mb-5">Shop</h4>
+        <ul class="space-y-3 text-sm text-bone/60">
+          <li><a href="#" class="hover:text-bone transition-colors">New Arrivals</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Tees</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Hoodies</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Outerwear</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Accessories</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h4 class="font-grotesk text-xs uppercase tracking-widest text-uwais mb-5">Company</h4>
+        <ul class="space-y-3 text-sm text-bone/60">
+          <li><a href="#" class="hover:text-bone transition-colors">Our Story</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Lookbook</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Sustainability</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Careers</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Press</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h4 class="font-grotesk text-xs uppercase tracking-widest text-uwais mb-5">Support</h4>
+        <ul class="space-y-3 text-sm text-bone/60">
+          <li><a href="#" class="hover:text-bone transition-colors">Shipping & Returns</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Size Guide</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Track Order</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">FAQ</a></li>
+          <li><a href="#" class="hover:text-bone transition-colors">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Big Logo -->
+    <div class="border-t border-void-light pt-10 mb-8">
+      <div class="font-archivo text-[clamp(3rem,15vw,16rem)] leading-none text-center text-stroke select-none">
+        UWAISVERSE
+      </div>
+    </div>
+
+    <!-- Bottom -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-bone/40 text-xs font-grotesk">
+      <div>© 2024 UWAISVERSE. All rights reserved.</div>
+      <div class="flex items-center gap-6">
+        <a href="#" class="hover:text-bone transition-colors">Privacy</a>
+        <a href="#" class="hover:text-bone transition-colors">Terms</a>
+        <a href="#" class="hover:text-bone transition-colors">Cookies</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="pulse-dot"></span>
+        <span class="uppercase tracking-widest">System Online</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ============ MOBILE MENU ============
+  const menuToggle = document.getElementById('menu-toggle');
+  const menuClose = document.getElementById('menu-close');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuLinks = document.querySelectorAll('.menu-link');
+
+  menuToggle.addEventListener('click', () => mobileMenu.classList.add('open'));
+  menuClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  menuLinks.forEach(link => link.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+  // ============ SCROLL REVEAL ============
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ============ NAV SHRINK ON SCROLL ============
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 30) {
+      nav.style.padding = '0';
+      nav.style.boxShadow = '0 10px 40px rgba(0,0,0,0.5)';
+    } else {
+      nav.style.boxShadow = 'none';
+    }
+  });
+
+  // ============ CART FUNCTIONALITY ============
+  let cartCount = 0;
+  const cartCountEl = document.getElementById('cart-count');
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toast-text');
+
+  document.querySelectorAll('.add-to-cart').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      cartCount++;
+      cartCountEl.textContent = cartCount;
+      cartCountEl.classList.remove('cart-bounce');
+      void cartCountEl.offsetWidth;
+      cartCountEl.classList.add('cart-bounce');
+
+      const name = btn.dataset.name;
+      toastText.textContent = `${name} added to cart`;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  });
+
+  document.getElementById('cart-btn').addEventListener('click', () => {
+    if (cartCount === 0) {
+      toastText.textContent = 'Your cart is empty';
+    } else {
+      toastText.textContent = `${cartCount} item${cartCount > 1 ? 's' : ''} in cart — checkout soon`;
+    }
+    toast.classList.add('show');
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  });
+
+  // ============ COUNTDOWN ============
+  // Set target 7 days, 14 hours, 32 min, 18 sec from now
+  const target = new Date();
+  target.setDate(target.getDate() + 7);
+  target.setHours(target.getHours() + 14);
+  target.setMinutes(target.getMinutes() + 32);
+  target.setSeconds(target.getSeconds() + 18);
+
+  function updateCountdown() {
+    const now = new Date();
+    let diff = target - now;
+    if (diff < 0) diff = 0;
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    document.getElementById('days').textContent = String(days).padStart(2, '0');
+    document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ============ FORM SUBMISSION ============
+  document.getElementById('drop-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    toastText.textContent = `You're in. Access coming to ${input.value}`;
+    toast.classList.add('show');
+    input.value = '';
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  });
+
+  document.getElementById('cta-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    toastText.textContent = `Subscribed. Welcome to the verse, ${input.value}`;
+    toast.classList.add('show');
+    input.value = '';
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+  });
+
+  // ============ CURSOR FOLLOWER ============
+  const cursor = document.getElementById('cursor');
+  let mouseX = 0, mouseY = 0;
+  let cursorX = 0, cursorY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  function animateCursor() {
+    cursorX += (mouseX - cursorX) * 0.2;
+    cursorY += (mouseY - cursorY) * 0.2;
+    cursor.style.left = cursorX + 'px';
+    cursor.style.top = cursorY + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  // Expand on hover
+  document.querySelectorAll('a, button, .product-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // ============ TITLE GLITCH ON HOVER ============
+  const megaTexts = document.querySelectorAll('.mega-text, .mega-text-2');
+  megaTexts.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      el.classList.add('glitch-active');
+      setTimeout(() => el.classList.remove('glitch-active'), 300);
+    });
+  });
+
+  // ============ PRODUCT FILTER (visual only) ============
+  const filterButtons = document.querySelectorAll('section#shop .flex.items-center.gap-4 button');
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterButtons.forEach(b => {
+        b.classList.remove('text-uwais', 'border-uwais', 'border-b');
+        b.classList.add('text-bone/50');
+      });
+      btn.classList.remove('text-bone/50');
+      btn.classList.add('text-uwais', 'border-uwais', 'border-b');
+    });
+  });
+
+  // ============ PARALLAX HERO IMAGE ============
+  const heroImg = document.querySelector('#home img');
+  if (heroImg) {
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY;
+      if (scrolled < window.innerHeight) {
+        heroImg.style.transform = `translateY(${scrolled * 0.4}px)`;
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
